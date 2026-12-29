@@ -74,3 +74,13 @@ jobs:
           docker run --rm -v "$PWD/tests:/tests:ro" -e EXPECT_CUDA_ARCH_BIN="$CI_CUDA_ARCH_BIN"
           nv-optical:optical-smoke
           bash -c "/tests/smoke_ffmpeg.sh && python /tests/smoke_optical.py"
+
+  ci:
+    if: always()
+    needs: [lint, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
